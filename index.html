@@ -26,7 +26,7 @@
         <h2>🚰 Testnet Faucet</h2>
         <p>Enter your address to receive test tokens</p>
         <input type="text" id="addressInput" placeholder="Enter OP-NET Address (bc1p...)">
-        <button class="btn-claim" onclick="claimTokens()">Claim 1.0 tOP</button>
+        <button class="btn-claim" onclick="claimTokens()">Claim 1.0 tbtc</button>
         <div class="status" id="statusMsg">Limit: 1 claim per 24 hours</div>
     </div>
 
@@ -70,7 +70,7 @@
             btn.disabled = true;
 
             setTimeout(() => {
-                alert("Success! 1.0 tOP tokens have been sent to " + addr);
+                alert("Success! 1.0 tbtc tokens have been sent to " + addr);
                 btn.innerText = "Claimed Successfully";
                 document.getElementById('statusMsg').innerText = "Transaction ID: " + Math.random().toString(36).substring(2, 15);
             }, 2000);
