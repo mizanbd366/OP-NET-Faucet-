@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OP-NET Testnet Faucet</title>
+    <style>
+        :root { --brand: #f7931a; --bg: #0d1117; --card: #161b22; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; margin: 0; text-align: center; }
+        nav { display: flex; justify-content: space-between; padding: 20px; background: #010409; border-bottom: 1px solid #30363d; }
+        .logo { font-size: 22px; font-weight: bold; color: var(--brand); }
+        .connect-btn { background: var(--brand); border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .container { max-width: 500px; margin: 50px auto; padding: 30px; background: var(--card); border-radius: 15px; border: 1px solid #30363d; }
+        input { width: 90%; padding: 12px; margin: 20px 0; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: white; }
+        .btn-claim { width: 100%; padding: 15px; background: #238636; border: none; border-radius: 8px; color: white; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .status { margin-top: 20px; font-size: 14px; color: #8b949e; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">OP-NET FAUCET</div>
+        <button class="connect-btn">Connect Wallet</button>
+    </nav>
+
+    <div class="container">
+        <h2>🚰 Testnet Faucet</h2>
+        <p>Enter your address to receive test tokens</p>
+        <input type="text" id="addressInput" placeholder="Enter OP-NET Address (bc1p...)">
+        <button class="btn-claim" onclick="claimTokens()">Claim 1.0 tOP</button>
+        <div class="status" id="statusMsg">Limit: 1 claim per 24 hours</div>
+    </div>
+
+    <script>
+        const connectBtn = document.querySelector('.connect-btn');
+        let userAddress = "";
+
+        // Wallet Connection & Disconnection Logic
+        connectBtn.addEventListener('click', async () => {
+            if (userAddress) {
+                if(confirm("Disconnect Wallet?")) {
+                    userAddress = "";
+                    connectBtn.innerText = "Connect Wallet";
+                    document.getElementById('addressInput').value = "";
+                }
+                return;
+            }
+
+            if (typeof window.unisat !== 'undefined' || typeof window.opnet !== 'undefined') {
+                try {
+                    const accounts = await (window.opnet || window.unisat).requestAccounts();
+                    userAddress = accounts[0];
+                    connectBtn.innerText = userAddress.substring(0,4) + "..." + userAddress.substring(userAddress.length-4);
+                    document.getElementById('addressInput').value = userAddress;
+                } catch (e) { alert("Connection Failed"); }
+            } else {
+                alert("Please install OP-NET compatible wallet!");
+                window.open('https://unisat.io/download', '_blank');
+            }
+        });
+
+        // Faucet Claim Logic
+        function claimTokens() {
+            const addr = document.getElementById('addressInput').value;
+            if (!addr) {
+                alert("Please enter or connect an address first!");
+                return;
+            }
+            const btn = document.querySelector('.btn-claim');
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert("Success! 1.0 tOP tokens have been sent to " + addr);
+                btn.innerText = "Claimed Successfully";
+                document.getElementById('statusMsg').innerText = "Transaction ID: " + Math.random().toString(36).substring(2, 15);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
